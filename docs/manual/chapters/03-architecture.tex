@@ -1,0 +1,27 @@
+% SPDX-License-Identifier: AGPL-3.0-or-later
+\chapter{Architecture}\label{ch:architecture}
+The program is the executable \texttt{clangd-ready}, which only puts its own folder on the module path and calls \texttt{builddb.cli.main}. All logic is in the package \texttt{builddb}.
+
+\begin{description}
+  \item[\texttt{discovery}] Walks the workspace (pruning \texttt{.git}, \texttt{.venv}, caches, \texttt{dist}, and \texttt{packaging}) and finds CMake projects, classified as top-level, first-party, third-party, test duplicate, or Android. It also finds build directories, scores them to pick the best one per project, and locates existing databases.
+  \item[\texttt{cmake}] Runs the CMake configure step, harvests and filters \texttt{compile\_commands.json}, and reports the \texttt{cmake} and \texttt{ninja} versions.
+  \item[\texttt{android}] Detects the NDK and builds the CMake recipe used to configure Android projects.
+  \item[\texttt{merge}] Loads all database sources, normalizes entries, ranks competing entries for the same file (configuration, nearness of the project root, freshness), and writes the merged database. For source files without an entry it clones the command of the nearest entry (``synthesis'').
+  \item[\texttt{coverage}] Scans the workspace for source files and attributes each one to a project, to report covered, synthesized, and uncovered files.
+  \item[\texttt{clangd}] Writes the \texttt{.clangd} file, the root and per-project links, and runs \texttt{clangd --check}.
+  \item[\texttt{state}] Writes the manifest, decides whether it is current, and provides the workspace lock (\texttt{flock}, with a timeout set by \texttt{--wait}).
+  \item[\texttt{util}, \texttt{ui}, \texttt{model}, \texttt{errors}] Subprocess, hashing, git, and JSON helpers; colored messages; data classes; exceptions.
+\end{description}
+
+\section{Flow of \texttt{up}}
+\begin{enumerate}
+  \item Take the workspace lock.
+  \item Discover projects and Android projects.
+  \item Plan configure jobs (parallel, up to \texttt{--jobs}) for projects that have no valid build directory.
+  \item Collect database sources: fresh configures, external builds, existing databases, Android configures.
+  \item Merge, with synthesis for uncovered files.
+  \item Write \texttt{.clangd}, the root link, and per-project links; write the manifest and status.
+\end{enumerate}
+
+\section{Cache and Files Written}
+The cache folder is \texttt{<workspace>/.cache/bdc} when that path is ignored by git or the workspace is not a repository; otherwise a folder under \texttt{\$XDG\_CACHE\_HOME/builddb}. The merged database is \texttt{merged/compile\_commands.json} inside it. In the workspace the tool writes \texttt{.clangd}, a root \texttt{compile\_commands.json} symbolic link, and (unless \texttt{--no-local-links}) a link in each project. Existing files that are not ours are left alone unless \texttt{--force}.

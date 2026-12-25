@@ -1,0 +1,37 @@
+% SPDX-License-Identifier: AGPL-3.0-or-later
+\chapter{Command-Line Reference}\label{ch:reference}
+\begin{verbatim}
+clangd-ready [command] [file] [options]
+\end{verbatim}
+\section{Commands}
+\begin{description}
+  \item[\texttt{up}] Full run: discover, configure, merge, write.
+  \item[\texttt{ensure}] Run \texttt{up} only if the manifest is stale or missing.
+  \item[\texttt{check}] Validate the merged database, \texttt{.clangd}, and the root link; exit 1 on a problem.
+  \item[\texttt{status}] Print the last manifest summary.
+  \item[\texttt{doctor}] Report the tools found (\texttt{cmake}, \texttt{ninja}, \texttt{clangd}, \texttt{slangc}, NDK) and the manifest state.
+  \item[\texttt{diagnose FILE}] Run \texttt{ensure}, then \texttt{clangd --check} on \texttt{FILE}.
+\end{description}
+
+\section{Options}
+\begin{description}
+  \item[\texttt{-w}, \texttt{--workspace DIR}] Workspace root (default: current folder).
+  \item[\texttt{--cache-dir DIR}] Cache folder (default as in Chapter~\ref{ch:architecture}).
+  \item[\texttt{-j}, \texttt{--jobs N}] Parallel configure jobs (default: CPU count, at most 8).
+  \item[\texttt{--json}] Machine-readable output.
+  \item[\texttt{--dry-run}] Print commands, write nothing.
+  \item[\texttt{--force}] Replace regular files, keeping a backup.
+  \item[\texttt{-v}, \texttt{--verbose}] Print commands and tracebacks.
+  \item[\texttt{--no-android}] Skip Android projects.
+  \item[\texttt{--include-third-party}] Include third-party CMake roots in discovery.
+  \item[\texttt{--deep}] Configure first-party and third-party projects that have no build folder.
+  \item[\texttt{--ndk PATH}] Android NDK location.
+  \item[\texttt{--no-synthesize}] Do not create entries for uncovered files.
+  \item[\texttt{--no-local-links}] Do not create per-project \texttt{compile\_commands.json} links.
+  \item[\texttt{--wait SECONDS}] Time to wait for the workspace lock (default 30).
+  \item[\texttt{--strict}] Make \texttt{check} fail when files are uncovered.
+  \item[\texttt{--version}] Print the version.
+\end{description}
+
+\section{Exit Status}
+0 on success; 1 on a failed run, a failed check, or a lock timeout; 2 when \texttt{diagnose} has no file; 130 when interrupted.

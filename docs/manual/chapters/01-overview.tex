@@ -1,0 +1,8 @@
+% SPDX-License-Identifier: AGPL-3.0-or-later
+\chapter{Overview}\label{ch:overview}
+clangd-ready prepares a whole workspace of C and C++ projects so that the \texttt{clangd} language server understands every source file. clangd needs a compilation database, a file named \texttt{compile\_commands.json} that records the exact compiler command of each source file \parencite{jsoncdb,clangdcdb}. CMake can write one per project \parencite{cmakeexport}, but a workspace with many independent CMake projects, nested third-party trees, test copies, and Android (NDK) builds has many databases and no single place where clangd can find them.
+
+clangd-ready finds the projects, makes sure each has a usable database (configuring it with CMake when needed), merges everything into one database under a cache folder, writes a \texttt{.clangd} file that points to it, and checks that the result is still valid. It is a single Python 3 program with no third-party libraries. The version covered by this manual is 0.1.0.
+
+\section{What the Tool Does Not Do}
+It never edits source code. It does not compile the projects, it only runs the CMake configure step. It never overwrites a \texttt{.clangd} file or a \texttt{compile\_commands.json} that it did not create unless the user passes \texttt{--force}, and then it keeps a backup.

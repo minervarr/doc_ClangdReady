@@ -1,0 +1,28 @@
+% SPDX-License-Identifier: AGPL-3.0-or-later
+\DocumentMetadata{lang=en, pdfstandard=ua-2, tagging=on}
+\documentclass[mode=long,lang=en]{apa7x}
+\addbibresource{refs.bib}
+
+\title{clangd-ready Manual}
+\author{The clangdReady Project}
+\affiliation{minervarr}
+\documenttype{Software Manual}
+\submissionnote{Version 0.1.0}
+\duedate{2026-12-19}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+clangd-ready creates one working clangd setup for a workspace that contains many C and C++ CMake projects, including nested third-party trees and Android NDK builds. It discovers the projects, configures those that lack a compilation database, merges all databases into one, writes the \texttt{.clangd} file, and verifies the result. This manual explains what problem it solves, how to run it day to day, how its modules work together, the complete command-line reference, and how to check and package it.
+\end{abstract}
+\tableofcontents
+
+\include{chapters/01-overview}
+\include{chapters/02-usage}
+\include{chapters/03-architecture}
+\include{chapters/04-reference}
+\include{chapters/05-development}
+\include{chapters/06-changelog}
+
+\printreferences
+\end{document}
