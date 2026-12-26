@@ -1,0 +1,76 @@
+% Options for packages loaded elsewhere
+\PassOptionsToPackage{unicode}{hyperref}
+\PassOptionsToPackage{hyphens}{url}
+\documentclass[
+]{article}
+\usepackage{xcolor}
+\usepackage{amsmath,amssymb}
+\setcounter{secnumdepth}{-\maxdimen} % remove section numbering
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{textcomp} % provide euro and other symbols
+\else % if luatex or xetex
+  \usepackage{unicode-math} % this also loads fontspec
+  \defaultfontfeatures{Scale=MatchLowercase}
+  \defaultfontfeatures[\rmfamily]{Ligatures=TeX,Scale=1}
+\fi
+\usepackage{lmodern}
+\ifPDFTeX\else
+  % xetex/luatex font selection
+\fi
+% Use upquote if available, for straight quotes in verbatim environments
+\IfFileExists{upquote.sty}{\usepackage{upquote}}{}
+\IfFileExists{microtype.sty}{% use microtype if available
+  \usepackage[]{microtype}
+  \UseMicrotypeSet[protrusion]{basicmath} % disable protrusion for tt fonts
+}{}
+\makeatletter
+\@ifundefined{KOMAClassName}{% if non-KOMA class
+  \IfFileExists{parskip.sty}{%
+    \usepackage{parskip}
+  }{% else
+    \setlength{\parindent}{0pt}
+    \setlength{\parskip}{6pt plus 2pt minus 1pt}}
+}{% if KOMA class
+  \KOMAoptions{parskip=half}}
+\makeatother
+\setlength{\emergencystretch}{3em} % prevent overfull lines
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\usepackage{bookmark}
+\IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
+\urlstyle{same}
+% fallback for those not using the hyperref driver hyperxmp:
+\makeatletter
+\@ifundefined{xmpquote}{\newcommand{\xmpquote}[1]{#1}}{}
+\makeatother
+\hypersetup{
+  hidelinks,
+  pdfcreator={LaTeX via pandoc}}
+
+\author{}
+\date{}
+
+\begin{document}
+
+\section{doc\_ClangdReady: documentation repository}\label{doc_clangdready-documentation-repository}
+
+SPLIT LAYOUT. The original single repository (clangdReady) was split into three independent sibling repositories
+without history. Old path -\textgreater{} new location:
+
+\begin{itemize}
+\tightlist
+\item
+  program files -\textgreater{} src\_ClangdReady/ (C++20 since 1.0.0: CMakeLists.txt, include/, src/; the former Python builddb/ is kept as the oracle in test\_ClangdReady/reference\_python; packaging is test\_ClangdReady/packaging)
+\item
+  README.md, docs/manual/ (LaTeX manual), idea.md -\textgreater{} doc\_ClangdReady/ (this repository, same relative paths)
+\item
+  tests -\textgreater{} test\_ClangdReady/ (C++ unit, CLI, conformance and parity tests, fixtures, Python oracle)
+\end{itemize}
+
+Rules: always use \texttt{git\_wrapper} instead of plain \texttt{git}; documentation is written in .tex files.
+Build the manual with: cd docs/manual \&\& latexmk -lualatex main.tex
+
+\end{document}
