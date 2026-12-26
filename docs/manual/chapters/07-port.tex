@@ -1,0 +1,30 @@
+% SPDX-License-Identifier: AGPL-3.0-or-later
+\chapter{The Port from Python to C++}\label{ch:port}
+\section{Why}
+The goal of the project family is C++ everywhere, and no Python in an essential repository. clangd-ready was the last Python program of the workspace tooling. It is also the tool the whole workspace depends on, so the port had to be exact: the same decisions for the same inputs.
+
+\section{What Changed for the User}
+\begin{itemize}
+  \item No Python is needed. The Arch package contains one executable; it needs \texttt{cmake} and \texttt{clang} only.
+  \item Commands, flags (\texttt{-w}, \texttt{-j}, \texttt{--dry-run}, \texttt{--force}, \texttt{--no-android}, \ldots), messages and exit codes are the same. Attached short options (\texttt{-j4}) still work.
+  \item The \texttt{up} of a workspace with 21\,000 sources spends its merge time in about two seconds instead of about one minute (measured on a synthetic workspace of 300 projects: whole \texttt{up} with configure 14\,s against 76\,s; repeated \texttt{up} 1.9\,s against 57\,s).
+  \item The version is 1.0.0. A manifest written by 0.1.0 is considered stale, so the first \texttt{ensure} regenerates the database once.
+\end{itemize}
+
+\section{What Changed Inside}
+\begin{itemize}
+  \item The modules map one to one (\texttt{discovery}, \texttt{coverage}, \texttt{merge}, \texttt{cmake}, \texttt{android}, \texttt{clangd}, \texttt{state}, \texttt{cli}, \texttt{ui}, \texttt{util}, \texttt{model}); \texttt{errors} disappeared (failures are return values and messages) and \texttt{json} appeared.
+  \item Paths are plain strings with the rules of Python's \texttt{pathlib} (including \texttt{Path.resolve} with a missing tail and \texttt{Path.parts}), because the ranking of entries depends on path depth.
+  \item \texttt{os.walk} order is kept (readdir order, directories pruned in place, symbolic links to directories not entered), because the first entry seen wins ties.
+  \item The thread pool of \texttt{concurrent.futures} became a fixed set of threads that take configure jobs from an atomic counter; the results are sorted afterwards, so completion order does not matter.
+  \item The lock is \texttt{flock} on \texttt{.lock}, with the same timeout.
+\end{itemize}
+
+\section{How It Was Verified}
+The Python program is kept unchanged as an oracle in \texttt{test\_ClangdReady/reference\_python}. Parity was checked on:
+\begin{itemize}
+  \item the fixture workspace (9 entries): merged database, \texttt{.clangd} and manifest identical;
+  \item a scratch workspace with eight real repositories plus the fixture (111 entries, 12 synthesized): merged database byte-identical;
+  \item a synthetic workspace of 300 projects (21\,000 entries, 10\,500 synthesized): merged database byte-identical;
+  \item the real workspace, read only: \texttt{check}, \texttt{status} and \texttt{doctor} (text and \texttt{--json}) are byte-identical to the Python program (21\,962 entries, 6\,254 of 21\,800 covered, 15\,546 synthesized, 0 uncovered).
+\end{itemize}

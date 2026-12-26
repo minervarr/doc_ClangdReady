@@ -1,6 +1,6 @@
 % SPDX-License-Identifier: AGPL-3.0-or-later
 \chapter{Architecture}\label{ch:architecture}
-The program is the executable \texttt{clangd-ready}, which only puts its own folder on the module path and calls \texttt{builddb.cli.main}. All logic is in the package \texttt{builddb}.
+The program is the executable \texttt{clangd-ready}; \texttt{main.cc} only calls \texttt{cr::cli::main}. All logic is in the static library \texttt{clangd\_ready\_core}, one header in \texttt{include/clangd\_ready/} and one source in \texttt{src/} per module (names below; \texttt{json} is new in the port).
 
 \begin{description}
   \item[\texttt{discovery}] Walks the workspace (pruning \texttt{.git}, \texttt{.venv}, caches, \texttt{dist}, and \texttt{packaging}) and finds CMake projects, classified as top-level, first-party, third-party, test duplicate, or Android. It also finds build directories, scores them to pick the best one per project, and locates existing databases.
@@ -10,7 +10,9 @@ The program is the executable \texttt{clangd-ready}, which only puts its own fol
   \item[\texttt{coverage}] Scans the workspace for source files and attributes each one to a project, to report covered, synthesized, and uncovered files.
   \item[\texttt{clangd}] Writes the \texttt{.clangd} file, the root and per-project links, and runs \texttt{clangd --check}.
   \item[\texttt{state}] Writes the manifest, decides whether it is current, and provides the workspace lock (\texttt{flock}, with a timeout set by \texttt{--wait}).
-  \item[\texttt{util}, \texttt{ui}, \texttt{model}, \texttt{errors}] Subprocess, hashing, git, and JSON helpers; colored messages; data classes; exceptions.
+  \item[\texttt{util}, \texttt{ui}, \texttt{model}] Path, subprocess (\texttt{posix\_spawn}), hashing (own SHA-256), and git helpers; colored messages; data structures.
+  \item[\texttt{json}] Own JSON reader and writer. Objects keep insertion order, and the writer reproduces the byte layout of Python's \texttt{json.dumps} (sorted keys, compact separators, \texttt{ensure\_ascii=False}, Python float \texttt{repr}), so databases and manifests are interchangeable with the old Python tool.
+  \item[\texttt{cli}] Option parsing and the six commands.
 \end{description}
 
 \section{Flow of \texttt{up}}
@@ -22,6 +24,9 @@ The program is the executable \texttt{clangd-ready}, which only puts its own fol
   \item Merge, with synthesis for uncovered files.
   \item Write \texttt{.clangd}, the root link, and per-project links; write the manifest and status.
 \end{enumerate}
+
+\section{Performance}
+Two fixes of the Python version are kept because a workspace of about 22\,000 sources needs them: every project root is resolved once and \texttt{nearest\_project} answers are memoised (the lookup walks the ancestors of the path instead of scanning every project), and the donor search of the merge is bucketed by (Android, project root) instead of comparing every uncovered file with every compiled entry. Compiler checks are memoised per executable.
 
 \section{Cache and Files Written}
 The cache folder is \texttt{<workspace>/.cache/bdc} when that path is ignored by git or the workspace is not a repository; otherwise a folder under \texttt{\$XDG\_CACHE\_HOME/builddb}. The merged database is \texttt{merged/compile\_commands.json} inside it. In the workspace the tool writes \texttt{.clangd}, a root \texttt{compile\_commands.json} symbolic link, and (unless \texttt{--no-local-links}) a link in each project. Existing files that are not ours are left alone unless \texttt{--force}.

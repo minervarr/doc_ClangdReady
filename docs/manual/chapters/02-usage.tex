@@ -1,7 +1,7 @@
 % SPDX-License-Identifier: AGPL-3.0-or-later
 \chapter{Using clangd-ready}\label{ch:usage}
 \section{What You Need}
-The program needs Python 3.10 or newer, \texttt{cmake}, and \texttt{clangd}. \texttt{ninja} is used when present. For Android projects the Android NDK is needed; without it those projects are skipped with a note. The command \texttt{clangd-ready doctor} reports which of these are present.
+Install the package \texttt{clangd-ready-*.pkg.tar.zst} (it brings \texttt{cmake} and \texttt{clang}, which provides \texttt{clangd}); nothing else is needed. \texttt{ninja} is used when present. For Android projects the Android NDK is needed; without it those projects are skipped with a note. The command \texttt{clangd-ready doctor} reports which of these are present.
 
 \section{The Everyday Commands}
 Open a terminal in the workspace folder, or give the folder with \texttt{-w}.

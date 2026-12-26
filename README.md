@@ -10,8 +10,8 @@ writes a `.clangd` pointing at it, and verifies the result.
   `diagnose FILE`; `-w DIR` selects the workspace, `--dry-run` writes nothing.
 - It never overwrites a foreign `.clangd` or `compile_commands.json` without
   `--force` (then a backup is kept) and never edits source code.
-- Python 3.10+, standard library only; needs `cmake` and `clangd`.
-- Layout: `clangd-ready` (entry point) and the `builddb/` package.
+- C++20 program, no third-party library (ported from Python in 1.0.0); needs `cmake` and `clangd` (package `clang`).
+- Layout: `src_ClangdReady` (the program), `test_ClangdReady` (tests, Python oracle, packaging), this repository (docs).
 - Manual (APA, LaTeX): `docs/manual/` (build with `latexmk`).
-- Arch package: `packaging/arch/PKGBUILD` (`makepkg -f`).
-- No automated tests; check with `python -m compileall -q builddb`.
+- Arch package: `test_ClangdReady/packaging/arch/PKGBUILD` (`makepkg -f`); the user installs the `.pkg.tar.zst`.
+- Tests: `cmake -S test_ClangdReady -B build && cmake --build build && ctest --test-dir build`.

@@ -21,7 +21,7 @@ clangd-ready [command] [file] [options]
   \item[\texttt{--json}] Machine-readable output.
   \item[\texttt{--dry-run}] Print commands, write nothing.
   \item[\texttt{--force}] Replace regular files, keeping a backup.
-  \item[\texttt{-v}, \texttt{--verbose}] Print commands and tracebacks.
+  \item[\texttt{-v}, \texttt{--verbose}] Print every command that is run.
   \item[\texttt{--no-android}] Skip Android projects.
   \item[\texttt{--include-third-party}] Include third-party CMake roots in discovery.
   \item[\texttt{--deep}] Configure first-party and third-party projects that have no build folder.
@@ -34,4 +34,4 @@ clangd-ready [command] [file] [options]
 \end{description}
 
 \section{Exit Status}
-0 on success; 1 on a failed run, a failed check, or a lock timeout; 2 when \texttt{diagnose} has no file; 130 when interrupted.
+0 on success; 1 on a failed run, a failed check, or a lock timeout; 2 on a wrong command line or when \texttt{diagnose} has no file.
